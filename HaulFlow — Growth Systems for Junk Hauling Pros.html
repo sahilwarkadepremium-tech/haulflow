@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HaulFlow — Growth Systems for Junk Hauling Pros</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚛</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/big-shoulders-display/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/index.css">
+<style>
+:root{
+  --ink:#17181a; --asphalt:#1d1f22; --panel:#232629; --line-d:#33373c;
+  --paper:#f4f1e9; --paper-2:#ece8dc; --orange:#ff5c1f; --orange-d:#e04a12;
+  --yellow:#ffc400; --steel:#9aa0a8; --red:#e5484d;
+  --disp:'Big Shoulders Display',Impact,sans-serif;
+  --body:'Barlow',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+  --hard:6px 6px 0 var(--ink);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{font-family:var(--body);background:var(--paper);color:var(--ink);font-size:16.5px;line-height:1.6;overflow-x:hidden}
+::selection{background:var(--orange);color:#fff}
+img{max-width:100%}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;display:inline-flex;align-items:center;gap:10px;font-weight:600}
+.kicker::before{content:"";width:26px;height:3px;background:var(--orange)}
+h1,h2,h3{font-family:var(--disp);text-transform:uppercase;line-height:.92;letter-spacing:.01em}
+.hazard{height:10px;background:repeating-linear-gradient(-45deg,var(--ink) 0 14px,var(--yellow) 14px 28px)}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv[data-d="1"]{transition-delay:.1s}.rv[data-d="2"]{transition-delay:.2s}.rv[data-d="3"]{transition-delay:.3s}.rv[data-d="4"]{transition-delay:.4s}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:800;font-size:19px;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;padding:15px 26px;border:3px solid var(--ink);border-radius:3px;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease;background:transparent;color:var(--ink)}
+.btn-solid{background:var(--orange);box-shadow:var(--hard)}
+.btn-solid:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+.btn-solid:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn-ghost:hover{background:var(--ink);color:var(--paper)}
+.btn-yellow{background:var(--yellow);box-shadow:var(--hard)}
+.btn-yellow:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+.btn .arr{transition:transform .18s}
+.btn:hover .arr{transform:translateX(5px)}
+
+/* ---------- ticker ---------- */
+.ticker{background:var(--yellow);border-bottom:3px solid var(--ink);overflow:hidden;white-space:nowrap}
+.ticker-track{display:inline-flex;animation:slide 26s linear infinite}
+.ticker span{font-family:var(--mono);font-weight:600;font-size:12.5px;letter-spacing:.18em;padding:9px 0;display:inline-block}
+.ticker b{margin:0 18px;color:var(--ink)}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:60;background:var(--asphalt);border-bottom:3px solid var(--ink);transition:box-shadow .25s}
+nav.scrolled{box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo-box{width:42px;height:42px;background:var(--orange);border:3px solid #000;display:grid;place-items:center;border-radius:3px}
+.logo-box svg{width:26px;height:26px}
+.logo-txt{font-family:var(--disp);font-weight:900;font-size:27px;letter-spacing:.04em;color:var(--paper)}
+.logo-txt em{font-style:normal;color:var(--orange)}
+.nav-links{display:flex;gap:30px;list-style:none}
+.nav-links a{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#cfd3d8;text-decoration:none;position:relative;padding:6px 0}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:0;width:0;height:2px;background:var(--orange);transition:width .25s}
+.nav-links a:hover{color:#fff}.nav-links a:hover::after{width:100%}
+.nav-cta{font-size:16px;padding:11px 20px;box-shadow:4px 4px 0 #000}
+.burger{display:none;background:none;border:3px solid var(--paper);border-radius:3px;padding:8px 10px;cursor:pointer}
+.burger span{display:block;width:22px;height:3px;background:var(--paper);margin:4px 0;transition:.3s}
+
+/* ---------- hero ---------- */
+.hero{position:relative;background:
+  repeating-linear-gradient(0deg,transparent 0 39px,rgba(23,24,26,.05) 39px 40px),
+  repeating-linear-gradient(90deg,transparent 0 39px,rgba(23,24,26,.05) 39px 40px),var(--paper)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:84px 0 120px}
+.hero h1{font-size:clamp(3.2rem,7.4vw,6.4rem);font-weight:900;margin:20px 0 24px}
+.hero h1 .hl{color:var(--orange);position:relative;display:inline-block}
+.hero h1 .hl::after{content:"";position:absolute;left:0;bottom:6px;width:100%;height:14px;background:var(--yellow);z-index:-1;transform:skewX(-12deg)}
+.hero-sub{font-size:19px;max-width:520px;color:#3c3f44;margin-bottom:32px}
+.hero-sub b{color:var(--ink)}
+.hero-ctas{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:30px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:11px;letter-spacing:.12em;border:2px solid var(--ink);padding:6px 12px;border-radius:2px;background:#fff;font-weight:600}
+.chip::before{content:"✓ ";color:var(--orange-d);font-weight:700}
+
+/* browser mock */
+.mock-zone{position:relative}
+.browser{background:#fff;border:3px solid var(--ink);border-radius:6px;box-shadow:12px 12px 0 rgba(23,24,26,.14);overflow:hidden;transform:rotate(1.2deg);transition:transform .4s}
+.mock-zone:hover .browser{transform:rotate(0deg)}
+.b-bar{display:flex;align-items:center;gap:6px;background:var(--asphalt);padding:10px 14px}
+.b-dot{width:10px;height:10px;border-radius:50%}
+.b-url{flex:1;margin-left:10px;background:#34383d;color:#b8bdc3;font-family:var(--mono);font-size:11px;padding:5px 12px;border-radius:3px}
+.b-url b{color:var(--yellow);font-weight:500}
+.m-site{padding:0}
+.m-nav{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:2px solid #eee}
+.m-logo{font-family:var(--disp);font-weight:900;font-size:19px;letter-spacing:.03em}
+.m-logo i{font-style:normal;color:var(--orange)}
+.m-phone{font-family:var(--mono);font-size:11px;background:var(--ink);color:var(--yellow);padding:5px 10px;border-radius:2px;font-weight:600}
+.m-hero{background:linear-gradient(120deg,#232629,#3a2a1e);padding:26px 18px;color:#fff}
+.m-hero h4{font-family:var(--disp);font-size:30px;font-weight:900;text-transform:uppercase;line-height:.95}
+.m-hero h4 span{color:var(--orange)}
+.m-hero p{font-size:12px;color:#c9cdd2;margin:8px 0 14px}
+.m-btns{display:flex;gap:8px}
+.m-btn{font-family:var(--disp);font-size:14px;font-weight:800;text-transform:uppercase;padding:8px 14px;border-radius:2px;letter-spacing:.05em}
+.m-btn.o{background:var(--orange)}.m-btn.g{border:2px solid #666;color:#ddd}
+.m-stars{margin-top:12px;font-size:12px;color:var(--yellow);letter-spacing:2px}
+.m-stars small{color:#9aa0a8;font-family:var(--mono);letter-spacing:0;margin-left:6px}
+.m-svcs{display:flex;gap:8px;flex-wrap:wrap;padding:14px 18px}
+.m-svc{font-family:var(--mono);font-size:10.5px;border:1.5px solid #ddd;padding:5px 9px;border-radius:2px;background:#faf9f6}
+/* floating notifications */
+.notif{position:absolute;background:#fff;border:3px solid var(--ink);border-radius:4px;box-shadow:6px 6px 0 rgba(23,24,26,.2);padding:10px 14px;display:flex;gap:10px;align-items:flex-start;max-width:270px;z-index:3}
+.notif .n-ic{width:30px;height:30px;flex:none;display:grid;place-items:center;border:2px solid var(--ink);border-radius:3px;font-size:15px}
+.notif .n-t{font-family:var(--mono);font-size:10px;letter-spacing:.14em;font-weight:700;color:var(--orange-d)}
+.notif .n-m{font-size:13px;font-weight:600;line-height:1.35}
+.notif-lead{left:-34px;bottom:52px}
+.notif-lead.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.7) translateY(14px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
+.notif-ai{right:-20px;top:-26px;background:var(--yellow)}
+.notif-ai .n-t{color:var(--ink)}
+.stamp{position:absolute;font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.16em;border:3px dashed var(--orange-d);color:var(--orange-d);padding:7px 13px;background:rgba(255,255,255,.85);transform:rotate(-8deg);z-index:4;border-radius:3px}
+.stamp-48{right:6%;bottom:-14px;transform:rotate(5deg)}
+
+/* road + truck */
+.road{position:relative;height:96px;background:var(--asphalt);border-top:4px solid var(--ink);overflow:hidden}
+.road::after{content:"";position:absolute;left:0;right:0;top:50%;height:5px;background:repeating-linear-gradient(90deg,var(--yellow) 0 42px,transparent 42px 84px);opacity:.85}
+.truck{position:absolute;bottom:8px;left:-260px;width:210px;z-index:2;animation:drive 15s linear infinite}
+@keyframes drive{to{transform:translateX(calc(100vw + 320px))}}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- stats ---------- */
+.stats{background:var(--ink);color:var(--paper);border-bottom:3px solid #000}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:44px 26px;border-left:1px solid #2c2f33;text-align:left}
+.stat:first-child{border-left:none}
+.stat .num{font-family:var(--disp);font-weight:900;font-size:clamp(2.6rem,4.6vw,4.2rem);color:var(--yellow);line-height:1}
+.stat:nth-child(2) .num{color:var(--orange)}
+.stat:nth-child(4) .num{color:var(--orange)}
+.stat .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--steel);margin-top:10px;text-transform:uppercase}
+
+/* ---------- problem ---------- */
+.problem{padding:110px 0;background:var(--paper)}
+.prob-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:70px;align-items:start}
+.problem h2{font-size:clamp(2.6rem,5vw,4.4rem);font-weight:900;margin:18px 0 24px}
+.problem h2 span{color:var(--orange)}
+.problem p{color:#3c3f44;max-width:480px;font-size:18px}
+.leaks{position:relative;border:3px solid var(--ink);background:#fff;box-shadow:var(--hard);border-radius:4px}
+.leak{display:flex;gap:18px;padding:24px 26px;border-bottom:2px dashed #d8d3c6;align-items:flex-start;transition:background .2s}
+.leak:last-child{border-bottom:none}
+.leak:hover{background:#fff7ef}
+.leak .pct{font-family:var(--disp);font-weight:900;font-size:40px;color:var(--orange);min-width:96px;line-height:1}
+.leak h4{font-family:var(--disp);font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;margin-bottom:4px}
+.leak p{font-size:14.5px;color:#5a5e64}
+.leak-stamp{position:absolute;top:-20px;right:-16px;transform:rotate(7deg)}
+
+/* ---------- system ---------- */
+.system{background:var(--paper-2);border-top:3px solid var(--ink);padding:110px 0 130px;position:relative;
+ background-image:repeating-linear-gradient(0deg,transparent 0 39px,rgba(23,24,26,.045) 39px 40px)}
+.sec-head{max-width:720px;margin-bottom:70px}
+.sec-head h2{font-size:clamp(2.8rem,5.4vw,4.6rem);font-weight:900;margin:16px 0 18px}
+.sec-head p{font-size:18px;color:#4a4d52}
+.route{position:relative}
+.route::before{content:"";position:absolute;left:50%;top:10px;bottom:10px;border-left:3px dashed #a9a294;transform:translateX(-50%)}
+.stop{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:54px;position:relative}
+.stop:last-child{margin-bottom:0}
+.stop-card{background:#fff;border:3px solid var(--ink);border-radius:4px;padding:30px 32px;box-shadow:var(--hard);position:relative;transition:transform .25s,box-shadow .25s}
+.stop-card:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+.stop:nth-child(odd) .stop-card{grid-column:1;margin-right:64px}
+.stop:nth-child(even) .stop-card{grid-column:2;margin-left:64px}
+.stop-num{position:absolute;top:50%;transform:translate(-50%,-50%);left:50%;width:66px;height:66px;background:var(--yellow);border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-family:var(--disp);font-weight:900;font-size:24px;z-index:2}
+.stop:nth-child(even) .stop-num{background:var(--orange);color:#fff}
+.stop-tag{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--orange-d);font-weight:700}
+.stop-card h3{font-size:30px;font-weight:900;margin:8px 0 10px}
+.stop-card p{font-size:15.5px;color:#4a4d52}
+
+/* ---------- services ---------- */
+.services{background:var(--asphalt);color:#e8eaed;padding:110px 0 120px;border-top:3px solid #000;position:relative}
+.services .kicker{color:var(--yellow)}
+.services .sec-head p{color:#a7acb3}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+.panel{background:var(--panel);border:2px solid var(--line-d);border-radius:5px;padding:30px;position:relative;transition:transform .25s,border-color .25s,box-shadow .25s;overflow:hidden}
+.panel::before,.panel::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7a8087,#3c4045)}
+.panel::before{top:10px;left:10px}.panel::after{bottom:10px;right:10px}
+.panel:hover{transform:translateY(-6px);border-color:var(--orange);box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.p-a{grid-column:span 7}.p-b{grid-column:span 5;grid-row:span 2}
+.p-c{grid-column:span 4}.p-d{grid-column:span 3}
+.p-e{grid-column:span 5}.p-f{grid-column:span 7}
+.p-ic{width:52px;height:52px;background:var(--orange);border:3px solid #000;border-radius:4px;display:grid;place-items:center;margin-bottom:20px}
+.p-ic svg{width:28px;height:28px;stroke:#000;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.p-b .p-ic{background:var(--yellow)}
+.p-tag{position:absolute;top:16px;right:16px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--yellow);border:1.5px solid #4a4f55;padding:4px 9px;border-radius:2px}
+.panel h3{font-size:27px;font-weight:900;margin-bottom:10px;letter-spacing:.02em}
+.panel p{font-size:15px;color:#a7acb3}
+.chat{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.bub{max-width:88%;padding:10px 14px;border-radius:4px;font-size:13.5px;line-height:1.4;border:2px solid #000}
+.bub.in{background:#34383d;color:#e8eaed;align-self:flex-start;border-bottom-left-radius:0}
+.bub.out{background:var(--yellow);color:var(--ink);align-self:flex-end;border-bottom-right-radius:0;font-weight:600}
+.bub .who{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;display:block;margin-bottom:3px;opacity:.65}
+.mini-bars{display:flex;gap:8px;align-items:flex-end;height:74px;margin-top:22px}
+.mini-bars i{flex:1;background:var(--orange);border:2px solid #000;border-radius:2px 2px 0 0;transform-origin:bottom;transform:scaleY(.2);transition:transform .8s cubic-bezier(.2,.9,.3,1.2)}
+.panel:hover .mini-bars i{transform:scaleY(1)}
+.mini-bars i:nth-child(1){height:30%;transition-delay:.0s}.mini-bars i:nth-child(2){height:48%;transition-delay:.06s;background:var(--yellow)}.mini-bars i:nth-child(3){height:40%;transition-delay:.12s}.mini-bars i:nth-child(4){height:66%;transition-delay:.18s;background:var(--yellow)}.mini-bars i:nth-child(5){height:58%;transition-delay:.24s}.mini-bars i:nth-child(6){height:86%;transition-delay:.3s;background:var(--yellow)}.mini-bars i:nth-child(7){height:100%;transition-delay:.36s}
+
+/* ---------- makeover ---------- */
+.makeover{padding:110px 0 120px;background:var(--paper)}
+.ba{position:relative;max-width:940px;margin:0 auto;aspect-ratio:16/10;border:3px solid var(--ink);border-radius:6px;overflow:hidden;box-shadow:14px 14px 0 rgba(23,24,26,.12);user-select:none}
+.ba-page{position:absolute;inset:0;overflow:hidden}
+/* before page */
+.pg-before{background:#c0c0c0;font-family:'Times New Roman',serif}
+.pg-before .old-in{padding:34px 40px;text-align:center}
+.wordart{font-size:clamp(1.6rem,4vw,3rem);font-weight:bold;font-style:italic;background:linear-gradient(180deg,#ff00ff,#0000ff 55%,#00ffff);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.02em}
+.under{margin:18px 0;font-size:15px;letter-spacing:.06em}
+.blink{animation:blink 1s steps(2) infinite;color:#cc0000;font-weight:bold}
+@keyframes blink{50%{opacity:0}}
+.old-hr{border:none;border-top:3px ridge #888;margin:16px 40px}
+.old-txt{font-size:14px;color:#222}
+.counter{display:inline-block;background:#000;color:#0f0;font-family:var(--mono);padding:4px 12px;letter-spacing:6px;margin-top:14px;font-size:15px}
+.old-mail{color:#0000ee;text-decoration:underline;font-size:14px;display:inline-block;margin-top:12px}
+/* after page */
+.pg-after{background:#fff}
+.a-nav{display:flex;justify-content:space-between;align-items:center;padding:16px 28px;border-bottom:2px solid #eee}
+.a-logo{font-family:var(--disp);font-weight:900;font-size:24px}.a-logo i{font-style:normal;color:var(--orange)}
+.a-cta{font-family:var(--disp);font-weight:800;background:var(--orange);color:#fff;padding:8px 16px;border-radius:3px;font-size:15px;text-transform:uppercase}
+.a-hero{background:linear-gradient(115deg,#1d1f22 30%,#3a2a1e);color:#fff;padding:40px 28px}
+.a-hero h4{font-family:var(--disp);font-size:clamp(1.8rem,3.6vw,3rem);font-weight:900;text-transform:uppercase;line-height:.95}
+.a-hero h4 span{color:var(--orange)}
+.a-hero p{color:#c9cdd2;font-size:14px;margin:10px 0 18px}
+.a-btns{display:flex;gap:10px;flex-wrap:wrap}
+.a-btn{font-family:var(--disp);font-weight:800;font-size:16px;padding:10px 18px;border-radius:3px;text-transform:uppercase}
+.a-btn.s{background:var(--orange)}.a-btn.g{border:2px solid #555;color:#ddd}
+.a-proof{display:flex;gap:22px;padding:16px 28px;font-family:var(--mono);font-size:12px;color:#555;flex-wrap:wrap}
+.a-proof b{color:var(--orange-d)}
+.ba-handle{position:absolute;top:0;bottom:0;width:4px;background:var(--yellow);border-left:2px solid var(--ink);border-right:2px solid var(--ink);left:50%;transform:translateX(-50%);z-index:5;pointer-events:none}
+.ba-knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;background:var(--yellow);border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:900;font-family:var(--body);font-size:15px;box-shadow:4px 4px 0 rgba(0,0,0,.3)}
+.ba-label{position:absolute;top:16px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;font-weight:700;padding:6px 12px;border-radius:2px;z-index:4;border:2px solid var(--ink)}
+.ba-l{left:16px;background:#c0c0c0}
+.ba-r{right:16px;background:var(--orange);color:#fff}
+.ba input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:6;-webkit-appearance:none;appearance:none}
+.ba-hint{text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:#7a7f86;margin-top:22px;text-transform:uppercase}
+
+/* ---------- pricing ---------- */
+.pricing{background:var(--paper-2);border-top:3px solid var(--ink);padding:110px 0 120px;
+ background-image:repeating-linear-gradient(90deg,transparent 0 39px,rgba(23,24,26,.04) 39px 40px)}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;align-items:stretch;margin-top:10px}
+.tier{background:#fff;border:3px solid var(--ink);border-radius:5px;padding:36px 32px;position:relative;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.tier:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+.tier.hot{background:var(--ink);color:var(--paper);transform:translateY(-14px);box-shadow:var(--hard)}
+.tier.hot:hover{transform:translate(-3px,-17px);box-shadow:12px 12px 0 rgba(23,24,26,.55)}
+.tier.hot::before{content:"";position:absolute;top:0;left:0;right:0;height:12px;background:repeating-linear-gradient(-45deg,var(--ink) 0 12px,var(--yellow) 12px 24px);border-bottom:3px solid #000;border-radius:2px 2px 0 0}
+.hot-stamp{position:absolute;top:-18px;right:20px;background:var(--yellow);border:3px solid var(--ink);font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.14em;padding:7px 13px;transform:rotate(4deg);border-radius:3px;color:var(--ink)}
+.tier-name{font-family:var(--mono);font-size:12px;letter-spacing:.22em;font-weight:700;color:var(--orange-d)}
+.tier.hot .tier-name{color:var(--yellow)}
+.price{font-family:var(--disp);font-weight:900;font-size:74px;line-height:1;margin:14px 0 4px}
+.price small{font-size:22px;font-weight:700;color:#8a8f96}
+.tier.hot .price small{color:var(--steel)}
+.per{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:#8a8f96;text-transform:uppercase;margin-bottom:24px}
+.tier ul{list-style:none;margin-bottom:30px;flex:1}
+.tier li{padding:9px 0;font-size:15px;border-bottom:1.5px dashed #ddd8cb;display:flex;gap:10px}
+.tier.hot li{border-color:#3a3e43}
+.tier li::before{content:"▸";color:var(--orange);font-weight:900}
+.tier.hot li::before{color:var(--yellow)}
+.tier .btn{justify-content:center}
+.rate-note{text-align:center;margin-top:34px;font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;color:#6a6e74}
+.rate-note b{color:var(--orange-d)}
+
+/* ---------- results ---------- */
+.results{background:var(--ink);color:var(--paper);padding:110px 0 120px;border-top:3px solid #000;overflow:hidden}
+.results .kicker{color:var(--yellow)}
+.results .sec-head p{color:#a7acb3}
+.rev-marquee{overflow:hidden;margin-top:10px;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.rev-track{display:flex;gap:22px;width:max-content;animation:slide 42s linear infinite;padding:24px 0 30px}
+.rev-marquee:hover .rev-track{animation-play-state:paused}
+.rev{width:360px;flex:none;background:var(--panel);border:2px solid var(--line-d);border-radius:5px;padding:28px;position:relative;transition:border-color .25s,transform .25s}
+.rev:hover{border-color:var(--orange);transform:translateY(-5px)}
+.rev::before{content:"";position:absolute;top:0;left:24px;right:24px;height:5px;background:var(--yellow)}
+.rev:nth-child(even)::before{background:var(--orange)}
+.rev .stars{color:var(--yellow);letter-spacing:3px;font-size:15px;margin-bottom:14px}
+.rev q{display:block;font-size:15.5px;line-height:1.55;color:#d6d9dd;quotes:"“" "”";margin-bottom:18px}
+.rev .who{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rev .who b{font-family:var(--disp);font-size:17px;letter-spacing:.04em;text-transform:uppercase}
+.rev .who small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--steel);letter-spacing:.08em;margin-top:2px}
+.rev .city{font-family:var(--mono);font-size:10px;letter-spacing:.14em;border:1.5px solid #4a4f55;padding:4px 9px;border-radius:2px;color:var(--yellow);white-space:nowrap}
+
+/* ---------- faq ---------- */
+.faq{padding:110px 0 120px;background:var(--paper)}
+.faq-list{max-width:820px;margin:0 auto}
+.faq-item{border:3px solid var(--ink);border-radius:4px;background:#fff;margin-bottom:16px;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.faq-item:hover{box-shadow:6px 6px 0 rgba(23,24,26,.15)}
+.faq-item.open{box-shadow:var(--hard);transform:translate(-2px,-2px)}
+.faq-q{width:100%;background:none;border:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 26px;text-align:left;font-family:var(--disp);font-size:22px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
+.faq-q .pm{flex:none;width:34px;height:34px;border:3px solid var(--ink);border-radius:3px;display:grid;place-items:center;font-family:var(--body);font-weight:900;font-size:19px;background:var(--yellow);transition:transform .3s,background .3s}
+.faq-item.open .pm{transform:rotate(45deg);background:var(--orange);color:#fff}
+.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.8,.2,1)}
+.faq-item.open .faq-a{grid-template-rows:1fr}
+.faq-a>div{overflow:hidden}
+.faq-a p{padding:0 26px 24px;color:#4a4d52;font-size:16px;max-width:640px}
+
+/* ---------- claim ---------- */
+.claim{background:var(--asphalt);color:#e8eaed;padding:0 0 120px;border-top:3px solid #000}
+.claim .hazard{border-bottom:3px solid #000}
+.claim-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center;padding-top:100px}
+.claim h2{font-size:clamp(3rem,6vw,5.2rem);font-weight:900;margin:18px 0 22px}
+.claim h2 span{color:var(--orange)}
+.claim p.lead{color:#a7acb3;font-size:18px;max-width:480px;margin-bottom:30px}
+.gets{list-style:none;margin-bottom:34px}
+.gets li{display:flex;gap:14px;align-items:flex-start;padding:11px 0;font-size:16.5px;border-bottom:1.5px dashed #3a3e43}
+.gets li b{color:var(--yellow)}
+.gets .g-ic{flex:none;width:26px;height:26px;background:var(--orange);border:2px solid #000;border-radius:3px;display:grid;place-items:center;font-size:13px;font-weight:900;color:#000}
+.form-card{background:var(--paper);color:var(--ink);border:3px solid #000;border-radius:6px;padding:38px 36px;box-shadow:12px 12px 0 rgba(0,0,0,.45);position:relative}
+.form-card::before,.form-card::after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#9a9f a6)}
+.form-card::after{background:radial-gradient(circle at 35% 35%,#fff,#9a9fa6)}
+.form-card::before{top:12px;left:12px}.form-card::after{bottom:12px;right:12px}
+.form-card h3{font-size:30px;font-weight:900;margin-bottom:6px}
+.form-card .fc-sub{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;color:#7a7f86;text-transform:uppercase;margin-bottom:26px}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{margin-bottom:16px}
+.field label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;font-weight:700;text-transform:uppercase;margin-bottom:7px}
+.field input,.field select{width:100%;padding:13px 14px;border:2.5px solid var(--ink);border-radius:3px;background:#fff;font-family:var(--body);font-size:15.5px;transition:box-shadow .15s,transform .15s;appearance:none}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2317181a' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.field input:focus,.field select:focus{outline:none;box-shadow:4px 4px 0 var(--orange);transform:translate(-2px,-2px)}
+.field.err input,.field.err select{border-color:var(--red);box-shadow:3px 3px 0 rgba(229,72,77,.35)}
+.f-msg{display:none;font-family:var(--mono);font-size:11px;color:var(--red);margin-top:5px}
+.field.err .f-msg{display:block}
+.form-card .btn{width:100%;justify-content:center;margin-top:8px}
+.f-fine{font-family:var(--mono);font-size:10.5px;color:#8a8f96;text-align:center;margin-top:14px;letter-spacing:.04em}
+.form-done{display:none;text-align:center;padding:30px 10px}
+.form-card.done form{display:none}
+.form-card.done .form-done{display:block;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.done-stamp{display:inline-block;font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:.2em;color:var(--orange-d);border:4px dashed var(--orange-d);padding:14px 22px;transform:rotate(-6deg);border-radius:4px;margin-bottom:24px}
+.form-done h4{font-family:var(--disp);font-size:32px;font-weight:900;text-transform:uppercase;margin-bottom:12px}
+.form-done p{color:#4a4d52;font-size:15.5px}
+
+/* ---------- footer ---------- */
+footer{background:#101113;color:#9aa0a8;border-top:3px solid #000}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1.3fr;gap:44px;padding:70px 0 50px}
+.foot-brand .logo-txt{font-size:32px}
+.foot-brand p{font-size:14.5px;margin-top:14px;max-width:280px}
+.foot-tag{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--yellow);margin-top:18px;text-transform:uppercase}
+footer h5{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:#e8eaed;text-transform:uppercase;margin-bottom:18px}
+footer ul{list-style:none}
+footer li{margin-bottom:11px}
+footer a{color:#9aa0a8;text-decoration:none;font-size:14.5px;transition:color .2s,padding-left .2s}
+footer a:hover{color:var(--orange);padding-left:5px}
+.foot-contact div{font-size:14.5px;margin-bottom:11px}
+.foot-contact b{color:#e8eaed;font-family:var(--mono);font-size:12px;letter-spacing:.1em;display:block;margin-bottom:2px}
+.foot-bottom{border-top:1px solid #26292d;padding:22px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;letter-spacing:.08em}
+
+/* ---------- responsive ---------- */
+@media(max-width:1020px){
+  .hero-grid,.prob-grid,.claim-grid{grid-template-columns:1fr;gap:56px}
+  .p-a,.p-b,.p-c,.p-d,.p-e,.p-f{grid-column:span 12;grid-row:auto}
+  .tiers{grid-template-columns:1fr;max-width:520px;margin-left:auto;margin-right:auto}
+  .tier.hot{transform:none}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat{border-top:1px solid #2c2f33}
+  .notif-lead{left:8px}.notif-ai{right:8px}
+}
+@media(max-width:760px){
+  .nav-links{position:fixed;top:72px;left:0;right:0;background:var(--asphalt);flex-direction:column;gap:0;padding:10px 24px 24px;border-bottom:3px solid #000;transform:translateY(-130%);transition:transform .3s;z-index:55}
+  .nav-links.open{transform:none}
+  .nav-links li{border-bottom:1px solid #2c2f33}
+  .nav-links a{display:block;padding:15px 0}
+  .burger{display:block}
+  .nav-cta{display:none}
+  .route::before{left:22px}
+  .stop{grid-template-columns:1fr}
+  .stop:nth-child(odd) .stop-card,.stop:nth-child(even) .stop-card{grid-column:1;margin:0 0 0 62px}
+  .stop-num{left:22px;transform:translate(-50%,-50%);width:52px;height:52px;font-size:19px}
+  .f-row{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr}
+  .hero-grid{padding:60px 0 100px}
+  .ba{aspect-ratio:4/3.4}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="tickerTrack">
+    <span>FREE DEMO WEBSITE IN 48 HRS <b>★</b> AI RECEPTIONIST 24/7 <b>★</b> MISSED-CALL TEXT BACK <b>★</b> GOOGLE MAP PACK DOMINATION <b>★</b> REVIEW ENGINE <b>★</b> NO CONTRACTS · CANCEL ANYTIME <b>★</b> BUILT FOR US JUNK HAULERS <b>★</b>&nbsp;</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top">
+      <span class="logo-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5h12v10H1z"/><path d="M13 8h5l3 3v4h-8z"/><circle cx="5.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/></svg>
+      </span>
+      <span class="logo-txt">HAUL<em>FLOW</em></span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#system">The System</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#makeover">Makeover</a></li>
+      <li><a href="#pricing">Rates</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a href="#claim" class="btn btn-solid nav-cta">Claim Free Demo</a>
+    <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker rv">Junk Hauling Growth System · USA</span>
+      <h1 class="rv" data-d="1">Your trucks haul junk.<br><span class="hl">Your site should haul leads.</span></h1>
+      <p class="hero-sub rv" data-d="2">HaulFlow builds <b>free, conversion-ready websites</b> for American junk removal outfits — then wires in the AI receptionist, review engine and Google Maps muscle to keep your trucks full. <b>You pay hosting. We do the hauling.</b></p>
+      <div class="hero-ctas rv" data-d="3">
+        <a href="#claim" class="btn btn-solid">Claim Your Free Demo Site <span class="arr">→</span></a>
+        <a href="#system" class="btn btn-ghost">See The System <span class="arr">↓</span></a>
+      </div>
+      <div class="chips rv" data-d="4">
+        <span class="chip">No contracts</span>
+        <span class="chip">48-hr launch</span>
+        <span class="chip">Cancel anytime</span>
+        <span class="chip">You own the domain</span>
+      </div>
+    </div>
+
+    <div class="mock-zone rv" data-d="2">
+      <span class="stamp stamp-48">FREE · 48 HRS</span>
+      <div class="notif notif-ai">
+        <span class="n-ic">🤖</span>
+        <span><span class="n-t">AI RECEPTIONIST</span><br><span class="n-m">"Booked! Tue 9 AM — see you then ✓"</span></span>
+      </div>
+      <div class="browser">
+        <div class="b-bar">
+          <span class="b-dot" style="background:#ff5f57"></span>
+          <span class="b-dot" style="background:#febc2e"></span>
+          <span class="b-dot" style="background:#28c840"></span>
+          <span class="b-url">🔒 grizzlyjunkco.com — <b>built by HaulFlow in 48 hrs</b></span>
+        </div>
+        <div class="m-site">
+          <div class="m-nav">
+            <span class="m-logo">GRIZZLY <i>JUNK CO.</i></span>
+            <span class="m-phone">☎ (512) 555-0173</span>
+          </div>
+          <div class="m-hero">
+            <h4>Same-day junk removal <span>in Austin, TX</span></h4>
+            <p>Point at it. We haul it. You relax. Licensed &amp; insured.</p>
+            <div class="m-btns"><span class="m-btn o">Get Free Quote</span><span class="m-btn g">Call Now</span></div>
+            <div class="m-stars">★★★★★ <small>4.9 · 212 Google reviews</small></div>
+          </div>
+          <div class="m-svcs">
+            <span class="m-svc">🛋 Furniture</span><span class="m-svc">🏗 Debris</span><span class="m-svc">🏠 Cleanouts</span><span class="m-svc">♻ Eco Disposal</span><span class="m-svc">📦 Estate</span>
+          </div>
+        </div>
+      </div>
+      <div class="notif notif-lead" id="leadNotif">
+        <span class="n-ic" id="leadIc">🔔</span>
+        <span><span class="n-t" id="leadTitle">NEW LEAD</span><br><span class="n-m" id="leadMsg">Garage cleanout · 78704 · est. $420</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROAD + TRUCK -->
+  <div class="road" aria-hidden="true">
+    <svg class="truck" viewBox="0 0 220 96">
+      <rect x="6" y="12" width="130" height="54" rx="3" fill="#ff5c1f" stroke="#0d0d0f" stroke-width="4"/>
+      <text x="71" y="47" text-anchor="middle" font-family="'Big Shoulders Display',Impact,sans-serif" font-weight="900" font-size="21" fill="#17181a" letter-spacing="1">HAULFLOW</text>
+      <rect x="136" y="30" width="52" height="36" rx="3" fill="#17181a"/>
+      <path d="M146 36 h24 l10 12 h-34 z" fill="#a8c6d8"/>
+      <rect x="186" y="52" width="7" height="9" rx="1" fill="#ffc400"/>
+      <rect x="4" y="64" width="186" height="7" fill="#0d0d0f"/>
+      <g class="wheel"><circle cx="42" cy="78" r="14" fill="#0d0d0f"/><circle cx="42" cy="78" r="6.5" fill="#5b6167"/><rect x="40.5" y="66" width="3" height="24" fill="#3a3f44"/></g>
+      <g class="wheel"><circle cx="158" cy="78" r="14" fill="#0d0d0f"/><circle cx="158" cy="78" r="6.5" fill="#5b6167"/><rect x="156.5" y="66" width="3" height="24" fill="#3a3f44"/></g>
+    </svg>
+  </div>
+</header>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="wrap stats-grid">
+    <div class="stat rv"><div class="num" data-count="5" data-pre="3–">3–0</div><div class="lbl">Extra jobs / mo (avg)</div></div>
+    <div class="stat rv" data-d="1"><div class="num" data-count="48">0</div><div class="lbl">Hours to launch</div></div>
+    <div class="stat rv" data-d="2"><div class="num" data-count="24" data-suf="/7">0</div><div class="lbl">AI answers the phone</div></div>
+    <div class="stat rv" data-d="3"><div class="num" data-count="92" data-suf="%">0</div><div class="lbl">Missed calls recovered</div></div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem">
+  <div class="wrap prob-grid">
+    <div>
+      <span class="kicker rv">The leak in your funnel</span>
+      <h2 class="rv" data-d="1">Every missed call fuels <span>the next truck.</span></h2>
+      <p class="rv" data-d="2">Your competitor three towns over has a shiny site, a 4.9 rating and instant call-backs. Guess who gets the $600 estate cleanout when a customer searches "junk removal near me"? It's not the best hauler. <b>It's the most visible one.</b></p>
+    </div>
+    <div class="leaks rv" data-d="2">
+      <span class="stamp leak-stamp">LEAK FOUND</span>
+      <div class="leak"><span class="pct">62%</span><span><h4>Calls hit voicemail</h4><p>Of calls to small haulers go unanswered — and the caller dials the next listing.</p></span></div>
+      <div class="leak"><span class="pct">76%</span><span><h4>Judged by your website</h4><p>Customers size up your credibility online before they ever pick up the phone.</p></span></div>
+      <div class="leak"><span class="pct">3.9★</span><span><h4>Locked out of the map pack</h4><p>A thin review count buries you under competitors on Google Maps.</p></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SYSTEM -->
+<section class="system" id="system">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker rv">From invisible to inbound</span>
+      <h2 class="rv" data-d="1">The HaulFlow system</h2>
+      <p class="rv" data-d="2">Four stops between where you are and a phone that won't shut up. No tech skills. No big upfront spend. No fluff.</p>
+    </div>
+    <div class="route">
+      <div class="stop rv"><span class="stop-num">01</span>
+        <div class="stop-card"><span class="stop-tag">STOP 01 — DISPATCH</span><h3>We scout the gaps</h3><p>We audit your town: your site (or lack of one), your Google listing, your reviews, your missed calls. We find exactly where the jobs are leaking out.</p></div>
+      </div>
+      <div class="stop rv"><span class="stop-num">02</span>
+        <div class="stop-card"><span class="stop-tag">STOP 02 — BUILD</span><h3>Demo site in 48 hrs. Free.</h3><p>We build your conversion-ready site before you pay a cent. You look it over, request tweaks, and keep it only if you love it. Zero risk.</p></div>
+      </div>
+      <div class="stop rv"><span class="stop-num">03</span>
+        <div class="stop-card"><span class="stop-tag">STOP 03 — LAUNCH</span><h3>Everything gets wired</h3><p>Hosting, SSL, Google Business Profile, review automation, missed-call text-back and the AI receptionist — all plugged in and running within a week.</p></div>
+      </div>
+      <div class="stop rv"><span class="stop-num">04</span>
+        <div class="stop-card"><span class="stop-tag">STOP 04 — FILL</span><h3>Leads flow to one dashboard</h3><p>Calls, quotes, bookings and reviews land in one place. You see every lead, every job, every dollar — while we keep optimizing.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker rv">What's in the truck</span>
+      <h2 class="rv" data-d="1">One crew. Full service.</h2>
+      <p class="rv" data-d="2">Everything a junk hauling business needs to own its town — bundled into one flat monthly rate.</p>
+    </div>
+    <div class="bento">
+      <div class="panel p-a rv"><span class="p-tag">FROM $97/MO</span>
+        <div class="p-ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="1"/><path d="M2 8h20M8 22h8M12 18v4"/></svg></div>
+        <h3>Website + Hosting</h3>
+        <p>Conversion-built sites that load in under 2 seconds and quote a job in 3 taps. Hosting, SSL, edits and updates — all handled for you, forever.</p>
+        <div class="mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="panel p-b rv" data-d="1"><span class="p-tag">24 / 7</span>
+        <div class="p-ic"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg></div>
+        <h3>AI Receptionist</h3>
+        <p>Answers every ring in under 5 seconds, books jobs while you sleep, and texts back missed calls instantly. Your customers think you hired a dispatcher.</p>
+        <div class="chat" aria-hidden="true">
+          <div class="bub in"><span class="who">CUSTOMER · 9:47 PM</span>Hey, can you haul a hot tub Friday?</div>
+          <div class="bub out"><span class="who">HAULFLOW AI · 9:47 PM</span>Absolutely! Friday 9 AM or 1 PM — which works? I'll text a confirmation. 🛁</div>
+          <div class="bub in"><span class="who">CUSTOMER · 9:48 PM</span>9am please 🙌</div>
+        </div>
+      </div>
+      <div class="panel p-c rv"><span class="p-tag">MAP PACK</span>
+        <div class="p-ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+        <h3>Google Business Domination</h3>
+        <p>Profile claimed, optimized and posted weekly. We make you the obvious pick in your zip codes.</p>
+      </div>
+      <div class="panel p-d rv" data-d="1"><span class="p-tag">AUTO</span>
+        <div class="p-ic"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.3 7 .9-5.1 4.8 1.3 6.9L12 17.6 5.8 20.9l1.3-6.9L2 9.2l7-.9z"/></svg></div>
+        <h3>Reputation Engine</h3>
+        <p>Review requests fire after every haul. Bad feedback gets intercepted before it goes public.</p>
+      </div>
+      <div class="panel p-e rv"><span class="p-tag">LOCAL SEO</span>
+        <div class="p-ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+        <h3>Local SEO</h3>
+        <p>Rank for "junk removal near me" and every neighborhood you run trucks in. Compounding traffic, month over month.</p>
+      </div>
+      <div class="panel p-f rv" data-d="1"><span class="p-tag">FEWER NO-SHOWS</span>
+        <div class="p-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></div>
+        <h3>Quote-to-Book Automation</h3>
+        <p>Online estimates, self-scheduling and SMS reminders. Customers book in 60 seconds — no phone tag, no no-shows, fuller trucks.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAKEOVER -->
+<section class="makeover" id="makeover">
+  <div class="wrap">
+    <div class="sec-head" style="margin-left:auto;margin-right:auto;text-align:center;max-width:760px">
+      <span class="kicker rv" style="justify-content:center">Drag the handle</span>
+      <h2 class="rv" data-d="1">The 48-hour makeover</h2>
+      <p class="rv" data-d="2">This is the exact gap between you and the jobs you're losing. Slide to compare a typical hauler's site today vs. after one weekend on HaulFlow.</p>
+    </div>
+    <div class="ba rv" data-d="2" id="ba">
+      <div class="ba-page pg-after">
+        <div class="a-nav"><span class="a-logo">GRIZZLY <i>JUNK CO.</i></span><span class="a-cta">☎ (512) 555-0173</span></div>
+        <div class="a-hero">
+          <h4>Same-day junk removal <span>in Austin, TX</span></h4>
+          <p>Point at it. We haul it. You relax. Licensed, insured &amp; 4.9★ rated.</p>
+          <div class="a-btns"><span class="a-btn s">Get My Free Quote</span><span class="a-btn g">See Services</span></div>
+        </div>
+        <div class="a-proof"><span>★★★★★ <b>4.9</b> · 212 reviews</span><span>⚡ Avg response <b>4 sec</b></span><span>🚛 <b>1,900+</b> loads hauled</span><span>♻️ <b>70%</b> recycled or donated</span></div>
+      </div>
+      <div class="ba-page pg-before" id="baBefore">
+        <div class="old-in">
+          <div class="wordart">~*~ Bob's Hauling Service ~*~</div>
+          <div class="under">🚧 <span class="blink">UNDER CONSTRUCTION</span> 🚧</div>
+          <hr class="old-hr">
+          <p class="old-txt">Welcome to my homepage!!! We haul junk in the Austin area.<br>Call Bob: 512-555-0129 (after 6pm please)</p>
+          <div><span class="counter">000042</span></div>
+          <div><a class="old-mail" href="mailto:bob@hotmail.com">✉ email bob@hotmail.com</a></div>
+          <p class="old-txt" style="margin-top:14px;font-size:11px">Best viewed in Internet Explorer 5 · 800×600</p>
+        </div>
+      </div>
+      <span class="ba-label ba-l">BEFORE</span>
+      <span class="ba-label ba-r">AFTER 48 HRS</span>
+      <div class="ba-handle" id="baHandle"><div class="ba-knob">◂▸</div></div>
+      <input type="range" id="baRange" min="0" max="100" value="50" aria-label="Compare before and after">
+    </div>
+    <p class="ba-hint rv">← Drag to reveal the difference →</p>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker rv">Freight rates</span>
+      <h2 class="rv" data-d="1">Flat rates. No weigh-station surprises.</h2>
+      <p class="rv" data-d="2">Your demo site is free. After that, pick a load size and grow into it. Every plan is month-to-month.</p>
+    </div>
+    <div class="tiers">
+      <div class="tier rv">
+        <span class="tier-name">STARTER LOAD</span>
+        <div class="price"><small>$</small>97</div>
+        <div class="per">per month · billed flat</div>
+        <ul>
+          <li>Custom website + hosting</li>
+          <li>SSL, edits &amp; updates</li>
+          <li>Google Business setup</li>
+          <li>Missed-call text back</li>
+          <li>Monthly lead report</li>
+        </ul>
+        <a href="#claim" class="btn btn-ghost">Roll With Starter</a>
+      </div>
+      <div class="tier hot rv" data-d="1">
+        <span class="hot-stamp">★ MOST HAULED ★</span>
+        <span class="tier-name">FULL LOAD</span>
+        <div class="price"><small>$</small>197</div>
+        <div class="per">per month · billed flat</div>
+        <ul>
+          <li>Everything in Starter Load</li>
+          <li>Reputation / review engine</li>
+          <li>Weekly Google posts</li>
+          <li>Local SEO campaign</li>
+          <li>Monthly strategy call</li>
+        </ul>
+        <a href="#claim" class="btn btn-yellow">Load It Up <span class="arr">→</span></a>
+      </div>
+      <div class="tier rv" data-d="2">
+        <span class="tier-name">HEAVY HAUL</span>
+        <div class="price"><small>$</small>297</div>
+        <div class="per">per month · billed flat</div>
+        <ul>
+          <li>Everything in Full Load</li>
+          <li>24/7 AI receptionist</li>
+          <li>Google &amp; Facebook ads mgmt</li>
+          <li>Priority same-day support</li>
+          <li>Dedicated account manager</li>
+        </ul>
+        <a href="#claim" class="btn btn-ghost">Go Heavy</a>
+      </div>
+    </div>
+    <p class="rate-note rv">All plans: <b>$0 setup</b> · no contracts · cancel anytime · you own your domain, site &amp; reviews</p>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="results" id="results">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker rv">Route log</span>
+      <h2 class="rv" data-d="1">Haulers on the record</h2>
+      <p class="rv" data-d="2">Real outfits, real towns, real trucks getting fuller. Hover to read any log entry.</p>
+    </div>
+  </div>
+  <div class="rev-marquee rv">
+    <div class="rev-track" id="revTrack">
+      <div class="rev"><div class="stars">★★★★★</div><q>Booked 11 extra jobs the first month. The AI answers faster than my dispatcher ever did.</q><div class="who"><span><b>Dale R.</b><small>RipRip Hauling Co.</small></span><span class="city">AUSTIN, TX</span></div></div>
+      <div class="rev"><div class="stars">★★★★★</div><q>Went from page 4 to the map pack in 6 weeks. Phone hasn't shut up since.</q><div class="who"><span><b>Marcus T.</b><small>Haul Bros</small></span><span class="city">RALEIGH, NC</span></div></div>
+      <div class="rev"><div class="stars">★★★★★</div><q>I thought it was another scam. Then they sent the free site before I paid a cent.</q><div class="who"><span><b>Gina P.</b><small>Clutter Crusher</small></span><span class="city">BOISE, ID</span></div></div>
+      <div class="rev"><div class="stars">★★★★★</div><q>Missed-call text-back alone paid for the year. We were bleeding $2k/mo in voicemail jobs.</q><div class="who"><span><b>Hank W.</b><small>Wipeout Junk</small></span><span class="city">TUCSON, AZ</span></div></div>
+      <div class="rev"><div class="stars">★★★★★</div><q>Reviews went from 3.8 to 4.9. Commercial bids started coming to us.</q><div class="who"><span><b>Tasha M.</b><small>GreenSweep Removal</small></span><span class="city">GREENVILLE, SC</span></div></div>
+      <div class="rev"><div class="stars">★★★★★</div><q>Zero tech skills needed. They handle everything — I just show up and haul.</q><div class="who"><span><b>Ray D.</b><small>DumpDay Services</small></span><span class="city">TULSA, OK</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="sec-head" style="text-align:center;margin-left:auto;margin-right:auto">
+      <span class="kicker rv" style="justify-content:center">Straight answers</span>
+      <h2 class="rv" data-d="1">Before you load up</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item rv"><button class="faq-q" aria-expanded="false">I already have a website. Can you still help?<span class="pm">+</span></button><div class="faq-a"><div><p>Absolutely. We'll audit what you have first. If it converts, we keep it and layer on the AI receptionist, review engine and SEO. If it's costing you jobs, we rebuild it free — usually live within a week.</p></div></div></div>
+      <div class="faq-item rv"><button class="faq-q" aria-expanded="false">Do I own my website and domain?<span class="pm">+</span></button><div class="faq-a"><div><p>100%. The domain is registered in your name, the reviews are yours, and the phone number is yours. If we ever part ways, everything exports to you within 30 days. No hostage situations.</p></div></div></div>
+      <div class="faq-item rv"><button class="faq-q" aria-expanded="false">How fast can you actually launch?<span class="pm">+</span></button><div class="faq-a"><div><p>Your free demo site lands in your inbox within 48 hours of the claim form. A fully wired live site — hosting, Google profile, review automation, missed-call text-back — is typically up inside 7 days.</p></div></div></div>
+      <div class="faq-item rv"><button class="faq-q" aria-expanded="false">Do you work with franchise owners?<span class="pm">+</span></button><div class="faq-a"><div><p>We work with independents and franchisees. If you're a franchisee, just check your franchise agreement's marketing rules first — most of our tools (reviews, GMB, missed-call recovery) slot right in.</p></div></div></div>
+      <div class="faq-item rv"><button class="faq-q" aria-expanded="false">Is there a contract?<span class="pm">+</span></button><div class="faq-a"><div><p>No. Every plan is month-to-month, billed flat, cancel anytime from your dashboard. We keep you with results, not paperwork.</p></div></div></div>
+      <div class="faq-item rv"><button class="faq-q" aria-expanded="false">How do payments work?<span class="pm">+</span></button><div class="faq-a"><div><p>Automatic monthly billing in USD via card or ACH. One flat invoice, no surprise line items, and your rate is locked as long as you stay onboard.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CLAIM -->
+<section class="claim" id="claim">
+  <div class="hazard"></div>
+  <div class="wrap claim-grid">
+    <div>
+      <span class="kicker rv" style="color:var(--yellow)">Free demo · zero obligation</span>
+      <h2 class="rv" data-d="1">Claim your free <span>demo site.</span></h2>
+      <p class="lead rv" data-d="2">Tell us about your outfit. Within 48 hours you'll get a live demo site with your name on it — plus a 5-minute video walkthrough. Love it? We launch. Don't? You owe nothing.</p>
+      <ul class="gets rv" data-d="3">
+        <li><span class="g-ic">✓</span><span><b>Custom demo website</b> — built for your town, in your colors</span></li>
+        <li><span class="g-ic">✓</span><span><b>Free gap audit</b> — your GMB, reviews &amp; missed-call leak, scored</span></li>
+        <li><span class="g-ic">✓</span><span><b>Video walkthrough</b> — 5 minutes, plain English, no sales pressure</span></li>
+        <li><span class="g-ic">✓</span><span><b>Zero cost</b> — you only pay if you pick a plan</span></li>
+      </ul>
+    </div>
+    <div class="form-card rv" data-d="2" id="formCard">
+      <h3>Dispatch Request</h3>
+      <p class="fc-sub">Manifest № HF-2026 · Response within 24 hrs</p>
+      <form id="claimForm" novalidate>
+        <div class="f-row">
+          <div class="field" id="fBiz"><label for="biz">Business name *</label><input id="biz" type="text" placeholder="RipRip Hauling Co."><span class="f-msg">Required — what's the outfit called?</span></div>
+          <div class="field" id="fName"><label for="pname">Your name *</label><input id="pname" type="text" placeholder="Dale R."><span class="f-msg">Required — who are we talking to?</span></div>
+        </div>
+        <div class="f-row">
+          <div class="field" id="fCity"><label for="city">City &amp; State *</label><input id="city" type="text" placeholder="Austin, TX"><span class="f-msg">Required — where do you run trucks?</span></div>
+          <div class="field" id="fPhone"><label for="phone">Phone *</label><input id="phone" type="tel" placeholder="(512) 555-0173"><span class="f-msg">Enter a valid US phone number</span></div>
+        </div>
+        <div class="field" id="fSit"><label for="sit">Current situation *</label>
+          <select id="sit">
+            <option value="">— Select one —</option>
+            <option>No website at all</option>
+            <option>Outdated website</option>
+            <option>Have a site, need more leads</option>
+            <option>Just exploring options</option>
+          </select><span class="f-msg">Pick one so we know where to start</span>
+        </div>
+        <button type="submit" class="btn btn-solid">Dispatch My Free Demo <span class="arr">→</span></button>
+        <p class="f-fine">No spam. No contracts. One human reply within 24 hours.</p>
+      </form>
+      <div class="form-done">
+        <span class="done-stamp">✓ MANIFEST RECEIVED</span>
+        <h4>Your demo is on the truck.</h4>
+        <p>We'll dispatch your free demo site and gap audit within <b>48 hours</b>. Keep an eye on your phone — our crew works fast.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <span class="logo-txt">HAUL<em style="font-style:normal;color:var(--orange)">FLOW</em></span>
+      <p>Growth systems for America's junk hauling pros. Websites, AI reception, reviews and local SEO — one flat rate.</p>
+      <div class="foot-tag">Load it. Launch it. Let it haul.</div>
+    </div>
+    <div>
+      <h5>Company</h5>
+      <ul><li><a href="#system">The System</a></li><li><a href="#services">Services</a></li><li><a href="#pricing">Rates</a></li><li><a href="#results">Results</a></li></ul>
+    </div>
+    <div>
+      <h5>Resources</h5>
+      <ul><li><a href="#makeover">Before / After</a></li><li><a href="#faq">FAQ</a></li><li><a href="#claim">Free Demo</a></li><li><a href="#top">Back to top ↑</a></li></ul>
+    </div>
+    <div class="foot-contact">
+      <h5>Dispatch Desk</h5>
+      <div><b>EMAIL</b>hello@haulflow.co</div>
+      <div><b>PHONE</b>+1 (512) 555-0148</div>
+      <div><b>HOURS</b>Mon–Sat · 7AM–7PM CT</div>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© 2026 HAULFLOW LLC · ALL RIGHTS RESERVED</span>
+    <span>BUILT FOR US JUNK HAULING PROS 🚛</span>
+  </div>
+</footer>
+
+<script>
+/* ticker duplicate for seamless loop */
+(function(){
+  var t=document.getElementById('tickerTrack');
+  t.innerHTML=t.innerHTML+t.innerHTML;
+})();
+
+/* sticky nav shadow */
+var nav=document.getElementById('nav');
+window.addEventListener('scroll',function(){nav.classList.toggle('scrolled',window.scrollY>10);},{passive:true});
+
+/* mobile menu */
+var burger=document.getElementById('burger'),links=document.getElementById('navLinks');
+burger.addEventListener('click',function(){links.classList.toggle('open');});
+links.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){links.classList.remove('open');});});
+
+/* scroll reveals + counters */
+function countUp(el){
+  var target=parseInt(el.dataset.count,10),pre=el.dataset.pre||'',suf=el.dataset.suf||'',dur=1500,start=performance.now();
+  function frame(now){
+    var p=Math.min(1,(now-start)/dur),e=1-Math.pow(1-p,3);
+    el.textContent=pre+Math.round(target*e)+suf;
+    if(p<1)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+var io=new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if(en.isIntersecting){
+      en.target.classList.add('in');
+      en.target.querySelectorAll('[data-count]').forEach(countUp);
+      if(en.target.dataset.count)countUp(en.target);
+      io.unobserve(en.target);
+    }
+  });
+},{threshold:.18});
+document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+
+/* lead notification cycler */
+var leads=[
+  {ic:'🔔',t:'NEW LEAD',m:'Garage cleanout · 78704 · est. $420'},
+  {ic:'📞',t:'MISSED CALL',m:'Returned by AI in 4 sec ✓'},
+  {ic:'⭐',t:'NEW REVIEW',m:'★★★★★ "Showed up same day!"'},
+  {ic:'📅',t:'JOB BOOKED',m:'Furniture removal · Tue 9:00 AM'},
+  {ic:'💰',t:'QUOTE ACCEPTED',m:'Estate cleanout · $1,150'}
+];
+var li=0,leadNotif=document.getElementById('leadNotif');
+setInterval(function(){
+  li=(li+1)%leads.length;
+  var L=leads[li];
+  document.getElementById('leadIc').textContent=L.ic;
+  document.getElementById('leadTitle').textContent=L.t;
+  document.getElementById('leadMsg').textContent=L.m;
+  leadNotif.classList.remove('pop');
+  void leadNotif.offsetWidth;
+  leadNotif.classList.add('pop');
+},3800);
+
+/* before/after slider */
+var baRange=document.getElementById('baRange'),baBefore=document.getElementById('baBefore'),baHandle=document.getElementById('baHandle');
+function setBA(v){
+  baBefore.style.clipPath='inset(0 '+(100-v)+'% 0 0)';
+  baHandle.style.left=v+'%';
+}
+baRange.addEventListener('input',function(e){setBA(e.target.value);});
+setBA(50);
+
+/* FAQ accordion */
+document.querySelectorAll('.faq-q').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var item=btn.parentElement,wasOpen=item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(function(o){o.classList.remove('open');o.querySelector('.faq-q').setAttribute('aria-expanded','false');});
+    if(!wasOpen){item.classList.add('open');btn.setAttribute('aria-expanded','true');}
+  });
+});
+
+/* claim form validation */
+var form=document.getElementById('claimForm'),card=document.getElementById('formCard');
+function setErr(id,bad){document.getElementById(id).classList.toggle('err',bad);return bad;}
+form.addEventListener('submit',function(e){
+  e.preventDefault();
+  var biz=document.getElementById('biz').value.trim(),
+      nm=document.getElementById('pname').value.trim(),
+      ct=document.getElementById('city').value.trim(),
+      ph=document.getElementById('phone').value.replace(/\D/g,''),
+      st=document.getElementById('sit').value;
+  var bad=false;
+  bad=setErr('fBiz',!biz)||bad;
+  bad=setErr('fName',!nm)||bad;
+  bad=setErr('fCity',!ct)||bad;
+  bad=setErr('fPhone',!(ph.length===10||ph.length===11))||bad;
+  bad=setErr('fSit',!st)||bad;
+  if(bad)return;
+  card.classList.add('done');
+  card.scrollIntoView({behavior:'smooth',block:'center'});
+});
+['biz','pname','city','phone','sit'].forEach(function(id){
+  document.getElementById(id).addEventListener('input',function(){this.closest('.field').classList.remove('err');});
+});
+</script>
+</body>
+</html>
+
